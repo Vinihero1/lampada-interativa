@@ -1,24 +1,38 @@
+/* Reset básico */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+:root {
+  /* Escala padrão para desktop. Ela encolhe automaticamente nos celulares abaixo. */
+  --escala: 1; 
+}
+
 body {
   display: flex;
+  flex-direction: column; /* Coloca o interruptor e a lâmpada um embaixo do outro */
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  width: 100vw;
   background: #222;
   transition: 0.5s;
+  overflow: hidden; /* Evita rolagem vertical chata no celular */
+  gap: calc(20px * var(--escala)); /* Espaço flexível entre eles */
+  padding: 15px;
 }
 
+/* Base do interruptor usando escala */
 .switch {
   position: relative;
-  width: 150px;
-  height: 75px;
+  width: calc(150px * var(--escala));
+  height: calc(75px * var(--escala));
   background: #111;
-  border-radius: 15px;
+  border-radius: calc(15px * var(--escala));
+  z-index: 10; /* Garante que fique acima da área de brilho */
+  flex-shrink: 0;
 }
 
 /* Esconde checkbox */
@@ -31,11 +45,11 @@ body {
   position: absolute;
   top: 0;
   left: 0;
-  width: 75px;
-  height: 75px;
+  width: calc(75px * var(--escala));
+  height: calc(75px * var(--escala));
   background: #333;
-  border: 6px solid #111;
-  border-radius: 15px;
+  border: calc(6px * var(--escala)) solid #111;
+  border-radius: calc(15px * var(--escala));
   cursor: pointer;
 
   display: flex;
@@ -45,43 +59,36 @@ body {
   transition: 0.5s;
 }
 
-/* Move o botão */
+/* Move o botão usando escala */
 .switch input:checked ~ .slider {
-  left: 75px;
+  left: calc(75px * var(--escala));
 }
 
 .slider ion-icon {
-  font-size: 2rem;
+  font-size: calc(2rem * var(--escala));
   color: rgba(255, 255, 255, 0.3);
   transition: 0.5s;
 }
 
 .switch input:checked ~ .slider ion-icon {
   color: #fff;
-
   filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px #fff)
     drop-shadow(0 0 20px #fff);
 }
 
-/* Lâmpada */
+/* Lâmpada responsiva sem position: absolute */
 .bulb {
-  position: absolute;
-  top: 100px;
-  left: 50%;
-  transform: translateX(-50%);
-
-  width: 350px;
-  height: 400px;
-
+  width: calc(350px * var(--escala));
+  height: calc(400px * var(--escala));
+  max-width: 90vw; /* Garante que não ultrapasse a largura da tela */
+  max-height: 50vh; /* Garante que não ultrapasse metade da altura da tela */
   background: url("bulb-off.png") center/contain no-repeat;
-
   transition: 0.5s;
 }
 
 /* Quando ligar */
 .switch input:checked ~ .bulb {
   background: url("bulb-on.png") center/contain no-repeat;
-
   filter: drop-shadow(0 0 20px #ffeb3b) drop-shadow(0 0 40px #ffeb3b)
     drop-shadow(0 0 60px #ffeb3b);
 }
@@ -94,4 +101,29 @@ body:has(.switch input:checked) {
     rgba(255, 255, 0, 0.15) 30%,
     #222 80%
   );
+}
+
+/* =======================================
+   RESPONSIVIDADE (Ajuste automático)
+   ======================================= */
+
+/* Para tablets e telas menores que 768px de largura */
+@media (max-width: 768px) {
+  :root {
+    --escala: 0.8; /* Reduz todo o layout em 20% */
+  }
+}
+
+/* Para celulares em pé (telas menores que 480px de largura) */
+@media (max-width: 480px) {
+  :root {
+    --escala: 0.65; /* Reduz todo o layout em 35% para caber em qualquer tela */
+  }
+}
+
+/* Para celulares em modo paisagem (telas muito curtas de altura) */
+@media (max-height: 550px) {
+  :root {
+    --escala: 0.5; /* Reduz agressivamente para caber no visor deitado */
+  }
 }
